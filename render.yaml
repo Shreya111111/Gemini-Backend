@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: gemini-backend
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gemini-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: gemini-redis
+          property: connectionString
+
+  - type: redis
+    name: gemini-redis
+    ipAllowList: []
+
+databases:
+  - name: gemini-db
+    databaseName: gemini_db
+    user: gemini_user
